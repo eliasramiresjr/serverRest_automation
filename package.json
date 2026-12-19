@@ -1,0 +1,20 @@
+{
+  "name": "serverest-automation",
+  "version": "1.0.0",
+  "description": "Cypress + TypeScript E2E automation project using Page Object Model (POM) for Front ServeRest",
+  "private": true,
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "report:merge": "mochawesome-merge cypress/results/*.json > cypress/results/mochawesome.json",
+    "report:html": "marge cypress/results/mochawesome.json -f report -o cypress/results/html",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0",
+    "mochawesome": "^8.1.1",
+    "mochawesome-merge": "^5.1.1",
+    "mochawesome-report-generator": "^6.3.2",
+    "typescript": "^5.7.3"
+  }
+}

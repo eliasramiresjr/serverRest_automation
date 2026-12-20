@@ -41,6 +41,14 @@ export class RegisterPage {
     this.clickRegister();
   }
 
+  interceptAutoLogin(): void {
+    cy.intercept('POST', '**/login').as('autoLogin');
+  }
+
+  waitForAutoLogin(): void {
+    cy.wait('@autoLogin', { timeout: 10000 }).its('response.statusCode').should('eq', 200);
+  }
+
   validateAlertMessage(message: string): void {
     registerElements.alertMessage().should('be.visible').and('contain.text', message);
   }

@@ -8,20 +8,24 @@ describe('2. Public user registration', () => {
 
   it('should successfully register a standard user', () => {
     const email = buildUniqueEmail('standard');
+    pages.register.interceptAutoLogin();
 
     pages.register.registerUser('QA Standard User', email, '123456', false);
 
     pages.register.validateAlertMessage('Cadastro realizado com sucesso');
-    cy.url().should('include', '/home');
+    pages.register.waitForAutoLogin();
+    cy.url({ timeout: 10000 }).should('include', '/home');
   });
 
   it('should successfully register an administrator user', () => {
     const email = buildUniqueEmail('admin');
+    pages.register.interceptAutoLogin();
 
     pages.register.registerUser('QA Admin User', email, '123456', true);
 
     pages.register.validateAlertMessage('Cadastro realizado com sucesso');
-    cy.url().should('include', '/admin/home');
+    pages.register.waitForAutoLogin();
+    cy.url({ timeout: 10000 }).should('include', '/admin/home');
   });
 
   it('should validate required fields on registration', () => {

@@ -30,7 +30,13 @@ export class AdminPage {
   }
 
   validateGreeting(adminName: string): void {
-    adminElements.greetingTitle().should('be.visible').and('contain.text', `Bem Vindo ${adminName}`);
+    const escapedName = adminName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    adminElements
+      .greetingTitle()
+      .should('be.visible')
+      .and(($el) => {
+        expect($el.text()).to.match(new RegExp(`Bem Vindo\\s+${escapedName}`));
+      });
   }
 
   registerUser(name: string, email: string, password: string, isAdmin = false): void {

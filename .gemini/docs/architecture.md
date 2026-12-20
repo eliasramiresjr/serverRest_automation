@@ -2,7 +2,7 @@
 
 ## Overview
 
-`serverest-automation` is an end-to-end (E2E) test automation project for **Front ServeRest** (`https://front.serverest.dev`), built with **Cypress** (`^13.17.0`) and **TypeScript** (`^5.7.3`).
+`serverest-automation` is an end-to-end (E2E) test automation project for **Front ServeRest** (`https://front.serverest.dev`), built with **Cypress** (`^16.6.0`), **TypeScript** (`^5.7.3`), and **Mochawesome** reporting.
 
 The project follows a layered **Page Object Model (POM)** architecture that separates DOM selectors, page actions/validations, test orchestration, and API-based test data seeding.
 
@@ -12,8 +12,17 @@ The project follows a layered **Page Object Model (POM)** architecture that sepa
 
 ```text
 .
+├── .gemini/
+│   ├── agents/
+│   │   └── test-runner.md                  # Subagent configuration for running tests
+│   ├── docs/
+│   │   └── architecture.md                 # Project architecture documentation
+│   └── skills/
+│       └── code-review/SKILL.md            # Code review skill instructions
 ├── cypress/
 │   ├── downloads/                          # Files downloaded during test runs
+│   ├── results/                            # Mochawesome JSON/HTML reports and execution/review outputs
+│   ├── screenshots/                        # Failure screenshots captured by Cypress
 │   ├── src/
 │   │   ├── pages/
 │   │   │   ├── PageManager.ts              # Centralizes and exports the `pages` singleton
@@ -42,10 +51,10 @@ The project follows a layered **Page Object Model (POM)** architecture that sepa
 │   └── support/
 │       ├── api.ts                          # ServeRest REST API test-data helpers
 │       └── e2e.ts                          # Global Cypress support file loaded before specs
-├── docs/
-│   └── architecture.md                     # Project architecture documentation
-├── cypress.config.ts                       # Cypress E2E configuration
+├── app.feature                             # BDD feature specifications
+├── cypress.config.ts                       # Cypress E2E and Mochawesome reporter configuration
 ├── package.json                            # Dependencies and npm scripts
+├── README.md                               # Project quickstart documentation
 └── tsconfig.json                           # TypeScript compiler configuration
 ```
 
@@ -98,14 +107,17 @@ flowchart LR
 - **`specPattern`**: `cypress/src/tests/**/*.cy.ts`
 - **`supportFile`**: `cypress/support/e2e.ts`
 - **Viewport**: `1280 x 720`
+- **Reporter**: `mochawesome` (`reportDir: 'cypress/results'`, `overwrite: false`, `html: true`, `json: true`)
 - **Artifacts**: `video: false`, `screenshotOnRunFailure: true`
 
 ### TypeScript (`tsconfig.json`)
-- Targets `ES2022` with `CommonJS` module resolution and `strict: true`.
-- Includes `cypress/**/*.ts` and `cypress.config.ts` with `cypress` and `node` type definitions.
+- Targets `ES2022` (`lib: ["ES2022", "DOM"]`) with `CommonJS` module resolution and `strict: true`.
+- Includes `cypress/**/*.ts` and `cypress.config.ts` with `cypress` type definitions (`skipLibCheck: true`, `forceConsistentCasingInFileNames: true`).
 - Configured with `noEmit: true` for static type checking.
 
 ### Available Scripts (`package.json`)
 - `npm run typecheck` — Runs `tsc --noEmit` to validate TypeScript types across the project.
 - `npm run cy:open` — Opens the Cypress interactive Test Runner.
 - `npm run cy:run` — Runs all E2E specs in headless mode.
+- `npm run report:merge` — Merges Mochawesome JSON reports into `cypress/results/mochawesome.json`.
+- `npm run report:html` — Generates a consolidated HTML report in `cypress/results/html` from the merged JSON.

@@ -61,6 +61,10 @@ Validate strict TypeScript compilation across `cypress/**/*.ts` and
 npm run typecheck
 ```
 
+### 5. Save Review Report
+
+At the end of the review, write the complete structured report (Summary, Findings, and Verification) to a Markdown file inside `cypress/results/` (e.g. `cypress/results/code-review.md`), creating the directory if it does not exist.
+
 ## Output Format
 
 Report the review results clearly, classifying each finding using the following severity levels (include file paths and line numbers):

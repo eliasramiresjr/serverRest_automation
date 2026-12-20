@@ -1,5 +1,8 @@
 # ServeRest Automation (Cypress + TypeScript + POM)
 
+[![Cypress E2E CI/CD](https://github.com/eliasramiresjr/serverRest_automation/actions/workflows/ci.yml/badge.svg)](https://github.com/eliasramiresjr/serverRest_automation/actions/workflows/ci.yml)
+[![Relatório GitHub Pages](https://img.shields.io/badge/Relat%C3%B3rio%20Mochawesome-GitHub%20Pages-blue)](https://eliasramiresjr.github.io/serverRest_automation/)
+
 Projeto de automação de testes End-to-End (E2E) desenvolvido para **conhecimento pessoal, prática contínua e demonstração em portfólio** na área de **QA Engineering / Test Automation**, tendo como aplicação alvo o **Front ServeRest** (`https://front.serverest.dev`).
 
 O repositório foi estruturado com foco em **manutenibilidade, escalabilidade, isolamento de massa de dados e boas práticas de engenharia de software**, servindo como vitrine técnica de arquitetura de testes automatizados.
@@ -10,6 +13,7 @@ O repositório foi estruturado com foco em **manutenibilidade, escalabilidade, i
 - **TypeScript (`^5.7.3`)**: Configurado em modo estrito (`strict: true` e `noEmit: true`) para garantir segurança de tipos, autocomplete e contratos bem definidos entre Page Objects, seletores e helpers de API.
 - **ServeRest REST API (`https://serverest.dev`)**: Utilizada via `cy.request()` para preparação rápida e determinística de massa de dados (usuários, tokens de autenticação e produtos).
 - **Mochawesome (`mochawesome`, `mochawesome-merge`, `mochawesome-report-generator`)**: Pipeline de geração e consolidação de relatórios de execução em JSON e HTML.
+- **GitHub Actions & GitHub Pages**: Pipeline de CI/CD para validação contínua (`typecheck` + testes E2E), armazenamento de artifacts e publicação automática do relatório HTML.
 - **Fluxos Assistidos por IA (`.gemini/`)**: Configuração de agente executor/analisador de falhas ([test-runner.md](.gemini/agents/test-runner.md)) e skill de revisão arquitetural pré-commit ([code-review/SKILL.md](.gemini/skills/code-review/SKILL.md)).
 
 ## Metodologias e Boas Práticas
@@ -78,3 +82,16 @@ npm run cy:run       # modo headless (gera relatórios em cypress/results/)
 npm run report:merge # consolida os JSONs em cypress/results/mochawesome.json
 npm run report:html  # gera o relatório HTML em cypress/results/html
 ```
+
+## CI/CD (GitHub Actions)
+
+O projeto conta com um pipeline automatizado em [.github/workflows/ci.yml](.github/workflows/ci.yml) dividido em dois jobs:
+
+1. **Typecheck & Cypress E2E (`e2e-tests`)**:
+   - **Gatilhos**: `push` e `pull_request` na branch `main` e disparo manual (`workflow_dispatch`) com escolha de navegador (`electron`, `chrome`, `firefox` ou `edge`).
+   - **Validações**: executa `npm run typecheck` (`tsc --noEmit`) seguido da suíte E2E no Cypress.
+   - **Evidências (Artifacts)**: gera e publica o relatório consolidado em HTML (`mochawesome-report`, retenção de 14 dias) em todas as execuções e os screenshots de falhas (`cypress-screenshots`) quando algum teste falha.
+2. **Publicação no GitHub Pages (`deploy-report`)**:
+   - Em execuções na branch `main` (`push` ou `workflow_dispatch`), publica automaticamente o relatório Mochawesome HTML no GitHub Pages.
+   - **Pré-requisito no repositório**: em **Settings → Pages → Build and deployment → Source**, selecionar **GitHub Actions**.
+   - **URL do relatório**: `https://eliasramiresjr.github.io/serverRest_automation/`

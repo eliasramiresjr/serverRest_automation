@@ -1,0 +1,114 @@
+name: Cypress E2E CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Execução diária automática às 09:00 UTC (06:00 BRT)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Browser para execução dos testes'
+        required: false
+        default: 'electron'
+        type: choice
+        options:
+          - electron
+          - chrome
+          - firefox
+          - edge
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  e2e-tests:
+    name: Typecheck & Cypress E2E
+    runs-on: ubuntu-latest
+    outputs:
+      report_exists: ${{ steps.generate-report.outputs.exists }}
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências e cachear Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          runTests: false
+
+      - name: Verificar tipos TypeScript
+        run: npm run typecheck
+
+      - name: Executar testes E2E no Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          install: false
+          browser: ${{ github.event.inputs.browser || 'electron' }}
+
+      - name: Gerar relatório Mochawesome HTML
+        id: generate-report
+        if: always()
+        run: |
+          if ls cypress/results/*.json 1> /dev/null 2>&1; then
+            npx mochawesome-merge "cypress/results/*.json" > /tmp/mochawesome.json
+            mv /tmp/mochawesome.json cypress/results/mochawesome.json
+            npm run report:html
+            cp cypress/results/html/report.html cypress/results/html/index.html
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar relatório de testes (Artifact)
+        if: always() && steps.generate-report.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochawesome-report
+          path: cypress/results/html
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publicar screenshots de falhas (Artifact)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Empacotar relatório para GitHub Pages
+        if: always() && steps.generate-report.outputs.exists == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: cypress/results/html
+
+  deploy-report:
+    name: Publicar relatório no GitHub Pages
+    needs: e2e-tests
+    if: always() && needs.e2e-tests.outputs.report_exists == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy para GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
